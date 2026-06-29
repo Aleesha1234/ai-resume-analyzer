@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer & ATS Optimizer</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean, functional icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet (Directly under static/) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="background-decor" aria-hidden="true">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="main-header">
+            <div class="logo">
+                <i class="fa-solid fa-wand-magic-sparkles brand-icon" aria-hidden="true"></i>
+                <h1>ResuMatch <span class="accent-text">AI</span></h1>
+            </div>
+            <p class="subtitle">Evaluate and optimize resumes against job descriptions using Google Gemini AI</p>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="workspace-grid">
+            <!-- Left Side: Interactive Input Controls -->
+            <section class="panel input-panel" aria-labelledby="input-title">
+                <h2 id="input-title" class="panel-title"><i class="fa-solid fa-sliders icon-margin" aria-hidden="true"></i>Analysis Inputs</h2>
+                
+                <form id="analyzerForm" enctype="multipart/form-data">
+                    <!-- Resume Drag & Drop Upload Zone -->
+                    <div class="form-group">
+                        <label id="resume-upload-label" class="field-label">Upload Resume (PDF only)</label>
+                        <div id="dropZone" class="drop-zone" role="button" aria-keyup="click" tabindex="0" aria-labelledby="resume-upload-label">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon" aria-hidden="true"></i>
+                            <p class="drop-zone-text">Drag and drop your PDF resume here, or <span class="highlight-action">browse files</span></p>
+                            <span class="file-name-display" id="fileNameDisplay">No file selected</span>
+                            <input 
+                                type="file" 
+                                id="resumeFileInput" 
+                                name="resume" 
+                                accept=".pdf" 
+                                class="file-input-hidden" 
+                                aria-describedby="resume-upload-label" 
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Job Description Input -->
+                    <div class="form-group">
+                        <label for="jobDescription" class="field-label">Target Job Description</label>
+                        <textarea 
+                            id="jobDescription" 
+                            name="job_description" 
+                            placeholder="Paste the target job description here (responsibilities, skills, and qualifications)..." 
+                            rows="10" 
+                            required
+                        ></textarea>
+                    </div>
+
+                    <!-- Action Trigger -->
+                    <button type="submit" id="analyzeBtn" class="btn btn-primary">
+                        <span>Analyze Resume</span>
+                        <i class="fa-solid fa-bolt-lightning btn-icon" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Side: Dashboard Outputs & Loading States -->
+            <section class="panel output-panel" aria-labelledby="dashboard-title">
+                <h2 id="dashboard-title" class="panel-title"><i class="fa-solid fa-chart-line icon-margin" aria-hidden="true"></i>Analysis Dashboard</h2>
+                
+                <!-- Default Blank State -->
+                <div id="emptyState" class="empty-state">
+                    <i class="fa-solid fa-file-invoice upload-placeholder-icon" aria-hidden="true"></i>
+                    <h3>Ready for Evaluation</h3>
+                    <p>Upload a resume and paste a job description to initiate the AI audit.</p>
+                </div>
+
+                <!-- Loading Spinner / Animation State -->
+                <div id="loadingState" class="loading-state hidden" aria-live="polite">
+                    <div class="spinner-container">
+                        <div class="premium-spinner"></div>
+                        <i class="fa-solid fa-wand-magic-sparkles spinner-core-icon" aria-hidden="true"></i>
+                    </div>
+                    <h3>Engine Auditing Resume...</h3>
+                    <p>Gemini AI is parsing details, matching keywords, and calculating compatibility scores.</p>
+                </div>
+
+                <!-- Error Messages Box -->
+                <div id="errorState" class="error-state hidden" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation error-icon" aria-hidden="true"></i>
+                    <h3>Analysis Failed</h3>
+                    <p id="errorMessage">An unexpected formatting issue occurred.</p>
+                    <button type="button" id="retryBtn" class="btn btn-secondary">Try Again</button>
+                </div>
+
+                <!-- Results Dashboard View -->
+                <div id="resultsDashboard" class="results-dashboard hidden">
+                    <!-- Top metrics row -->
+                    <div class="dashboard-header-row">
+                        <!-- ATS Score Meter -->
+                        <div class="metric-card score-card">
+                            <span class="metric-label">ATS Match Score</span>
+                            <div class="radial-score-container">
+                                <svg class="progress-ring" width="120" height="120" aria-label="ATS Match score meter">
+                                    <circle class="progress-ring__background" stroke="rgba(255,255,255,0.08)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60" />
+                                    <circle class="progress-ring__circle" id="scoreCircle" stroke="var(--accent-cyan)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60" />
+                                </svg>
+                                <div class="score-value" id="scoreVal">0</div>
+                            </div>
+                        </div>
+
+                        <!-- Hiring Recommendation -->
+                        <div class="metric-card recommendation-card">
+                            <span class="metric-label">Hiring Decision Recommendation</span>
+                            <div class="badge-display" id="recommendationBadge">Shortlist</div>
+                        </div>
+                    </div>
+
+                    <!-- Executive Summary Card -->
+                    <div class="dashboard-card card-full">
+                        <h3><i class="fa-solid fa-align-left card-icon" aria-hidden="true"></i>Executive Summary</h3>
+                        <p id="executiveSummaryText" class="summary-paragraph">Analysis details will populate here.</p>
+                    </div>
+
+                    <!-- Dual Column Skills Analysis -->
+                    <div class="dashboard-grid-2col">
+                        <div class="dashboard-card matched-skills-box">
+                            <h4 class="skills-header"><i class="fa-regular fa-circle-check matched-icon" aria-hidden="true"></i>Matched Keywords & Skills</h4>
+                            <ul id="matchedSkillsList" class="tags-list"></ul>
+                        </div>
+                        <div class="dashboard-card missing-skills-box">
+                            <h4 class="skills-header"><i class="fa-regular fa-circle-xmark missing-icon" aria-hidden="true"></i>Missing Keywords & Skills</h4>
+                            <ul id="missingSkillsList" class="tags-list"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Dual Column Strengths and Weaknesses -->
+                    <div class="dashboard-grid-2col">
+                        <div class="dashboard-card strengths-box">
+                            <h4><i class="fa-solid fa-plus strength-icon" aria-hidden="true"></i>Key Strengths</h4>
+                            <ul id="strengthsList" class="insights-list"></ul>
+                        </div>
+                        <div class="dashboard-card weaknesses-box">
+                            <h4><i class="fa-solid fa-minus weakness-icon" aria-hidden="true"></i>Areas of Vulnerability</h4>
+                            <ul id="weaknessesList" class="insights-list"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Action Items / Suggestions -->
+                    <div class="dashboard-card card-full">
+                        <h3><i class="fa-solid fa-list-check card-icon" aria-hidden="true"></i>Personalized Action Suggestions</h3>
+                        <ul id="suggestionsList" class="actionable-steps-list"></ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Script Entrypoint (Directly under static/) -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
