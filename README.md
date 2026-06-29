@@ -1,8 +1,8 @@
-# 🤖 AI Resume Analyzer & ATS Optimizer
+# AI Resume Analyzer & ATS Optimizer
 
 An AI-powered web application that analyzes PDF resumes against job descriptions using Google Gemini AI. It evaluates ATS compatibility, identifies missing skills, highlights strengths and weaknesses, and provides personalized suggestions to improve resumes.
 
-## 🚀 Features
+## Features
 
 - Upload PDF Resume
 - AI-powered ATS Match Score
@@ -13,7 +13,7 @@ An AI-powered web application that analyzes PDF resumes against job descriptions
 - Hiring Recommendation
 - Responsive Modern UI
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 **Frontend**
 - HTML5
@@ -32,6 +32,6 @@ An AI-powered web application that analyzes PDF resumes against job descriptions
 - python-dotenv
 - google-generativeai
 
-## 👩‍💻 Author
+## Author
 
 **Aleesha Tariq**
